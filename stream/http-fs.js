@@ -1,6 +1,6 @@
-const http = require('http');
-const fs = require('fs');
-const zlib = require('zlib');
+import { createServer } from 'http';
+import { createReadStream } from 'fs';
+import { createGzip } from 'zlib';
 
 /* http.createServer(function(req, res) {
     fs.readFile('./index.html', function(err, data) {
@@ -13,9 +13,11 @@ const zlib = require('zlib');
     });
 }).listen(3000); */
 
-http.createServer(function(req, res){
-    res.writeHead(200, { 'content-encoding': 'gzip'});
-    fs.createReadStream(__dirname + '/index.html')
-    .pipe(zlib.createGzip())
-    .pipe(res);
-}).listen(3000);
+createServer((req, res) => {
+    res.writeHead(200, { 'content-encoding': 'gzip' });
+    createReadStream('index.html')
+        .pipe(createGzip())
+        .pipe(res);
+}).listen(3000, (err, res) => {
+    console.log(`server listening on localhost:3000`);
+}).on('error', (err) => console.error(err));
