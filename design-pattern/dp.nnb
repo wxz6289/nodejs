@@ -1,0 +1,31 @@
+{
+    "cells": [
+        {
+            "language": "markdown",
+            "source": [
+                "初始化过程中需要执行异步任务"
+            ],
+            "outputs": []
+        },
+        {
+            "language": "javascript",
+            "source": [
+                "\n"
+            ],
+            "outputs": [
+                {
+                    "items": [
+                        {
+                            "mime": "application/vnd.code.notebook.error",
+                            "value": {
+                                "name": "Error",
+                                "message": "Must use import to load ES Module: /Users/dreamerking/learn/nodejs/design-pattern/db.js",
+                                "stack": "/Users/dreamerking/.vscode/extensions/donjayamanne.typescript-notebook-2.0.6/resources/scripts/node_modules/ts-node/dist-raw/node-cjs-loader-utils.js:30\n    throw createErrRequireEsm(filename, parentPath, packageJsonPath);\n    ^\n\nError [ERR_REQUIRE_ESM]: Must use import to load ES Module: /Users/dreamerking/learn/nodejs/design-pattern/db.js\n    at createErrRequireEsm (/Users/dreamerking/.vscode/extensions/donjayamanne.typescript-notebook-2.0.6/resources/scripts/node_modules/ts-node/dist-raw/node-cjs-loader-utils.js:97:15)\n    at assertScriptCanLoadAsCJSImpl (/Users/dreamerking/.vscode/extensions/donjayamanne.typescript-notebook-2.0.6/resources/scripts/node_modules/ts-node/dist-raw/node-cjs-loader-utils.js:30:11)\n    at Object.require.extensions.<computed> [as .js] (/Users/dreamerking/.vscode/extensions/donjayamanne.typescript-notebook-2.0.6/resources/scripts/node_modules/ts-node/src/index.ts:1363:5)\n    at Module.load (node:internal/modules/cjs/loader:1207:32)\n    at Function.Module._load (node:internal/modules/cjs/loader:1023:12)\n    at Function._._load (/Users/dreamerking/.vscode/extensions/donjayamanne.typescript-notebook-2.0.6/out/extension/server/index.js:2:115372)\n    at Module.require (node:internal/modules/cjs/loader:1235:19)\n    at require (node:internal/modules/helpers:176:18)\n    at <Cell 2> [1, 21]\n    at Script.runInContext (node:vm:133:12)"
+                            }
+                        }
+                    ]
+                }
+            ]
+        }
+    ]
+}
