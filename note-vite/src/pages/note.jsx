@@ -1,24 +1,7 @@
 import Note from "@/Note";
 import { useParams } from "react-router-dom";
 import { useQuery, gql } from "@apollo/client";
-
-const GET_NOTE = gql`
-  query Note($noteId: ID!) {
-    note(id: $noteId) {
-      id
-      content
-      author {
-        username
-        id
-        email
-        avatar
-      }
-      updatedAt
-      createdAt
-      favoritedCount
-    }
-  }
-`;
+import { GET_NOTE } from "#/gql/query";
 
 const NotePage = (props) => {
   const { id: noteId } = useParams();

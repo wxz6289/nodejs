@@ -11,13 +11,14 @@ export const typeDefs = gql`
     noteFeed(cursor: String): NoteFeed
   }
   type Mutation {
-    createNote(content: String!, author: String!): Note!
-    updateNote(id: ID!, content: String!, author: String!): Note!
+    createNote(content: String!, author: String): Note!
+    updateNote(id: ID!, content: String!, author: String): Note!
     deleteNote(id: ID!): Boolean!
     signUp(username: String!, email: String!, password: String!): String!
     signIn(username: String, email: String, password: String!): String!
     toggleFavorite(id: ID!): Note!
   }
+
   type Note {
     id: ID!
     content: String!

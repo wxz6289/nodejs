@@ -19,7 +19,7 @@ export const Mutation = {
   async updateNote(parent, { id, content, author }, { models, user }) {
     if (!user) throw new Error("You must be signed it to update a note");
     const note = await models.Note.findOne({ _id: id });
-    if (note && String(nodte.author) !== user.id) {
+    if (note && String(note.author) !== user.id) {
       throw new Error("You don't have permission to update the note");
     }
     return await models.Note.findOneAndUpdate(

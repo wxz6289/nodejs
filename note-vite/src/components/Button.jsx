@@ -19,4 +19,20 @@ const Button = styled.button`
   }
 `;
 
+export const ButtonAsLink = styled.button`
+  display: block;
+  padding: 0;
+  border: none;
+  font-size: 18px;
+  color: #0077cc;
+  text-decoration: underline;
+  background-color: none;
+  cursor: pointer;
+
+  &:hover,
+  &:active {
+    color: #004499;
+  }
+`;
+
 export default Button;

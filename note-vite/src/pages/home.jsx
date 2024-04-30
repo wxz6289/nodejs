@@ -1,28 +1,7 @@
-import { useQuery, gql } from "@apollo/client";
+import { useQuery } from "@apollo/client";
 import NoteFeed from "@/NoteFeed";
 import Button from "@/Button";
-
-const GET_NOTES = gql`
-  query NoteFeed($cusor: String) {
-    noteFeed(cursor: $cusor) {
-      cursor
-      hasNext
-      notes {
-        author {
-          id
-          email
-          username
-          avatar
-        }
-        content
-        id
-        favoritedCount
-        createdAt
-        updatedAt
-      }
-    }
-  }
-`;
+import { GET_NOTES } from "#/gql/query";
 
 const Home = () => {
   const variables = {

@@ -19,7 +19,11 @@ const schema = makeExecutableSchema({ typeDefs, resolvers });
 const server = new ApolloServer({
   schema,
   cors: {
-    origin: ["http://localhost:5173", "https://studio.apollographql.com"],
+    origin: [
+      "http://localhost:5173",
+      "http://localhost:3001",
+      "https://studio.apollographql.com",
+    ],
   },
   validationRules: [depthLimit(10), createComplexityLimitRule(1000)],
 });
@@ -34,7 +38,11 @@ app.use(
   "/graphql",
   helmet(),
   cors({
-    origin: ["http://localhost:5173", "https://studio.apollographql.com"],
+    origin: [
+      "http://localhost:5173",
+      "http://localhost:3001",
+      "https://studio.apollographql.com",
+    ],
   }),
   express.json(),
   expressMiddleware(server, {

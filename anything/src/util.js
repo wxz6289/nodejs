@@ -29,7 +29,7 @@ export const getUser = async (token) => {
     try {
       return await validateJWT(token);
     } catch (e) {
-      throw new Error("Session invalid");
+      // throw new Error("Session invalid");
     }
   }
   // throw new Error("No token");

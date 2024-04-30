@@ -1,6 +1,6 @@
 import { Outlet } from "react-router-dom";
 import Navigation from "@/Navigation";
-import Button from "@/Button";
+import Header from "@/Header";
 import GlobalStyle from "@/GlobalStyle";
 import styled from "styled-components";
 
@@ -33,6 +33,7 @@ const Layout = () => {
   return (
     <>
       <GlobalStyle />
+      <Header />
       <Wrapper>
         <Navigation />
         <Main>

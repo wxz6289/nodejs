@@ -1,6 +1,9 @@
 import RMK from "react-markdown";
 import styled from "styled-components";
+import { useQuery } from "@apollo/client";
 import { format } from "date-fns";
+import { IS_LOGGED_IN } from "#/gql/query";
+import NoteUser from "./NoteUser";
 
 const StyledNote = styled.article`
   max-width: 800px;
@@ -23,25 +26,34 @@ const UserAction = styled.div`
 `;
 
 const Note = ({ note }) => {
+  const { loadding, error, data } = useQuery(IS_LOGGED_IN);
+  if (loadding) return "Loadding ...";
+  if (error) return <p>Error!</p>;
   return (
     <StyledNote key={note.id}>
       <MetaData>
-        <MetaInfo>
+        {/*  <MetaInfo>
           <img
             src={note.author.avatar}
             alt={note.author.username}
             width="50px"
             height="50px"
           />
-        </MetaInfo>
+        </MetaInfo> */}
         <MetaInfo>
           {note.author.username} {format(note.createdAt, "MMM Do yyyy")}
         </MetaInfo>
+
         <UserAction>
-          <em>favorites:</em> {note.favoriteCount}
+          {data.isLoggedIn ? (
+            <NoteUser note={note} />
+          ) : (
+            <>
+              <em>favorites:</em> {note.favoritedCount}
+            </>
+          )}
         </UserAction>
       </MetaData>
-
       <RMK>{note.content}</RMK>
     </StyledNote>
   );
