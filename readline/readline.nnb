@@ -1,0 +1,22 @@
+{
+    "cells": [
+        {
+            "language": "typescript",
+            "source": [
+                "import * as readline from 'node:readline/promises';\nimport { stdin as input, stdout as output } from 'node:process';\nconst rl = readline.createInterface({ input, output });\n\nconst names = [\"David\", \"Cynthia\", \"Raymond\", \"Clayton\", \"Jennifer\"];\n// output.write(\"Enter a name to search for: \");\nconst name = await rl.question(\"Enter a name to search for:\");\nconst position = names.indexOf(name);\nif (position >= 0) {\n  output.write(\"Found \" + name + \" at position \" + position);\n}\nelse {\n  output.write(name + \" not found in array.\");\n}"
+            ],
+            "outputs": [
+                {
+                    "items": [
+                        {
+                            "mime": "application/vnd.code.notebook.stdout",
+                            "value": [
+                                "Enter a name to search for:"
+                            ]
+                        }
+                    ]
+                }
+            ]
+        }
+    ]
+}

@@ -1,0 +1,100 @@
+{
+    "cells": [
+        {
+            "language": "markdown",
+            "source": [
+                "# worker_thread\n优化执行CPU密集型操作很有帮助，但对I/O密集型帮助不大。\n\nsetEnvironmentData() 主线程分发环境变量数据"
+            ],
+            "outputs": []
+        },
+        {
+            "language": "typescript",
+            "source": [
+                "import { MessageChannel, receiveMessageOnPort, resourceLimits } from 'node:worker_threads';\nconst { port1, port2 } = new MessageChannel();\nport1.postMessage({ hello: 'world' });\n\nconsole.log(receiveMessageOnPort(port2));\nconsole.log(receiveMessageOnPort(port2));\nconsole.log('resourceLimits:', resourceLimits);"
+            ],
+            "outputs": [
+                {
+                    "items": [
+                        {
+                            "mime": "application/vnd.code.notebook.stdout",
+                            "value": [
+                                "{ message: { hello: 'world' } }",
+                                "resourceLimits: {}",
+                                ""
+                            ]
+                        }
+                    ]
+                }
+            ]
+        },
+        {
+            "language": "typescript",
+            "source": [
+                "import { Worker, SHARE_ENV } from 'node:worker_threads';\n\nvoid new Worker('process.env.SET_IN_WORKER = \"foo\"', { eval: true, env: SHARE_ENV })\n  .on('exit', () => {\n    console.log(process.env.SET_IN_WORKER);\n  });"
+            ],
+            "outputs": [
+                {
+                    "items": [
+                        {
+                            "mime": "application/vnd.code.notebook.stdout",
+                            "value": [
+                                "foo",
+                                ""
+                            ]
+                        }
+                    ]
+                }
+            ]
+        },
+        {
+            "language": "typescript",
+            "source": [
+                "import { isMainThread, BroadcastChannel, Worker} from 'node:worker_threads';\n\nconst bc = new BroadcastChannel('hello');\n\nif (isMainThread) {\n  let c = 0;\n  bc.onmessage = (event) => {\n    console.log(event.data);\n    if (++c === 10) bc.close();\n  };\n  for (let n = 0; n < 10; n++)\n    new Worker(__filename);\n} else {\n  bc.postMessage('hello from every worker');\n  bc.close();\n}"
+            ],
+            "outputs": [
+                {
+                    "items": [
+                        {
+                            "mime": "application/vnd.code.notebook.stderr",
+                            "value": [
+                                "Error: Cannot find module '/Users/dreamerking/learn/nodejs/worker-thread/__exec.js'",
+                                "    at Function._resolveFilename (node:internal/modules/cjs/loader:1219:15)",
+                                "    at Function._load (node:internal/modules/cjs/loader:1045:27)",
+                                "    at TracingChannel.traceSync (node:diagnostics_channel:315:14)",
+                                "    at wrapModuleLoad (node:internal/modules/cjs/loader:215:24)",
+                                "    at Function.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:158:5)",
+                                "    at MessagePort.<anonymous> (node:internal/main/worker_thread:185:26)",
+                                "    at [nodejs.internal.kHybridDispatch] (node:internal/event_target:816:20)",
+                                "    at MessagePort.<anonymous> (node:internal/per_context/messageport:23:28) {",
+                                "  code: 'MODULE_NOT_FOUND',",
+                                "  requireStack: []",
+                                "}",
+                                ""
+                            ]
+                        }
+                    ]
+                }
+            ]
+        },
+        {
+            "language": "typescript",
+            "source": [
+                "import { MessageChannel } from 'worker_threads';\nconst { port1, port2 } = new MessageChannel();\nport1.on('message', (message) => console.log('received', message));\nport1.on('close', () => {\n  console.log('closed!');\n})\nconst foo = { foo: 'bar' };\nfoo.bar = foo;\nport2.postMessage(foo);\nport2.close();"
+            ],
+            "outputs": [
+                {
+                    "items": [
+                        {
+                            "mime": "application/vnd.code.notebook.stdout",
+                            "value": [
+                                "received <ref *1> { foo: 'bar', bar: [Circular *1] }",
+                                "closed!",
+                                ""
+                            ]
+                        }
+                    ]
+                }
+            ]
+        }
+    ]
+}

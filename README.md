@@ -23,3 +23,16 @@ CPS 一种结果传递方式
 同步函数会发生阻塞，直到它完成操作。异步函数回立即返回，并且在事件循环的后续周期将结果传递给处理程序。
 
 process.nextTick()的作用是延迟一个函数的执行，直到下一次事件循环。它的功能非常简单，就是将回调作为参赛，并将其推到事件队列的顶部，在任何待处理的 I/O 事件之前返回。一旦事件循环再次运行，该函数将被执行。
+
+## 性能测试和负载测试工具
+
+- loadtest
+- ab
+- thor 针对WebSockert的负载测试
+
+```bash
+npm install loadtest
+loadtest -c 10 --rps 200 http://test.com
+npm install thor
+thor --amount 5000 ws://test.com:8000
+```

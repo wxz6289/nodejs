@@ -4,3 +4,7 @@ pouchdb/users
 .husky
 .yarn
 .vscode
+*/*.env
+*/.env
+*.env
+.DS_Store

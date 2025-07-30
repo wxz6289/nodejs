@@ -25,3 +25,5 @@ child.unref()告诉主进程不要将子进程的引用进行计数。
 - cp.execFile(file [, args] [, options] [, callback]) 默认不衍生 shell。直到可执行文件 file 会作为新进程直接地衍生,比 exec()稍微更高效。
 - cp.fork(moulePath [, args] [, options])
 - cp.spawn(command [, args] [, options])
+
+## gm 图像处理模块

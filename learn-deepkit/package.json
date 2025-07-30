@@ -1,0 +1,11 @@
+{
+  "name": "learn-deepkit",
+  "version": "1.0.0",
+  "main": "index.js",
+  "license": "MIT",
+  "devDependencies": {
+    "@deepkit/type": "^1.0.1-alpha.87",
+    "@deepkit/type-compiler": "^1.0.1-alpha.83",
+    "typescript": "^4.9.5"
+  }
+}

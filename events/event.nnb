@@ -1,0 +1,107 @@
+{
+    "cells": [
+        {
+            "language": "typescript",
+            "source": [
+                "import { EventEmitter } from 'node:events';\nconst ee = new EventEmitter();\n\nfunction pong() {\n  console.log('pong');\n}\n\nee.once('ping', pong);\nee.on('ping', pong);\nee.removeListener('ping', pong); // 移除最近添加的\n\nee.emit('ping');\nee.emit('ping');\nee.emit('ping');\n"
+            ],
+            "outputs": []
+        },
+        {
+            "language": "typescript",
+            "source": [
+                "import { EventEmitter } from 'node:events';\nconst ee = new EventEmitter();\n\nfunction pong() {\n  console.log('pong');\n}\n\nee.on('ping', pong);\nee.once('ping', pong);\nee.removeListener('ping', pong); // 移除最近添加的\n\nee.emit('ping');\nee.emit('ping');\nee.emit('ping');\n"
+            ],
+            "outputs": []
+        },
+        {
+            "language": "typescript",
+            "source": [
+                "import { EventEmitter, getEventListeners, setMaxListeners } from 'node:events';\n\nconst emiter = new EventEmitter();\nemiter.setMaxListeners(2);\nconst event = () => {\n  console.log('event');\n}\nemiter.on('event', event);\nemiter.on('event', () => {\n  console.log('event');\n})\n/* emiter.on('event', () => {\n  console.log('event');\n}) */\nemiter.emit('event')\nconsole.log(emiter.getMaxListeners());\n\n{\n  const emiter = new EventEmitter();\n  // emiter.setMaxListeners(2);\n  const event = () => {\n    console.log('event');\n  }\n  emiter.on('event', event);\n  console.log(emiter.getMaxListeners());\n}\n\ngetEventListeners(emiter, 'event')"
+            ],
+            "outputs": [
+                {
+                    "items": [
+                        {
+                            "mime": "application/vnd.code.notebook.stdout",
+                            "value": [
+                                "event",
+                                "event",
+                                "2",
+                                "10",
+                                ""
+                            ]
+                        }
+                    ]
+                },
+                {
+                    "items": [
+                        {
+                            "mime": "text/plain",
+                            "value": [
+                                "[",
+                                "  \u001b[36m[Function: event]\u001b[39m,",
+                                "  \u001b[36m[Function (anonymous)]\u001b[39m",
+                                "]"
+                            ]
+                        }
+                    ]
+                }
+            ]
+        },
+        {
+            "language": "typescript",
+            "source": [
+                "import { once, EventEmitter } from 'node:events';\nimport process from 'node:process';\n\nconst ee = new EventEmitter();\n\nprocess.nextTick(() => {\n  ee.emit('myevent', 42);\n});\n\nconst [value] = await once(ee, 'myevent');\nconsole.log(value);\n\nconst err = new Error('kaboom');\nprocess.nextTick(() => {\n  ee.emit('error', err);\n});\n\ntry {\n  await once(ee, 'myevent');\n} catch (err) {\n  console.error('error happened', err);\n}"
+            ],
+            "outputs": [
+                {
+                    "items": [
+                        {
+                            "mime": "application/vnd.code.notebook.stdout",
+                            "value": [
+                                "42",
+                                ""
+                            ]
+                        }
+                    ]
+                },
+                {
+                    "items": [
+                        {
+                            "mime": "application/vnd.code.notebook.stderr",
+                            "value": [
+                                "error happened Error: kaboom",
+                                "    at <Cell 4> [13, 0]",
+                                "    at processTicksAndRejections (node:internal/process/task_queues:95:5)",
+                                "    at async C (/Users/dreamerking/.vscode/extensions/donjayamanne.typescript-notebook-2.0.6/out/extension/server/index.js:2:113337)",
+                                "    at async t.execCode (/Users/dreamerking/.vscode/extensions/donjayamanne.typescript-notebook-2.0.6/out/extension/server/index.js:2:114306)",
+                                ""
+                            ]
+                        }
+                    ]
+                }
+            ]
+        },
+        {
+            "language": "typescript",
+            "source": [
+                ""
+            ],
+            "outputs": [
+                {
+                    "items": [
+                        {
+                            "mime": "application/vnd.code.notebook.error",
+                            "value": {
+                                "name": "TypeError",
+                                "message": "process.cwd is not a function",
+                                "stack": "    at C (/Users/dreamerking/.vscode/extensions/donjayamanne.typescript-notebook-2.0.6/out/extension/server/index.js:2:113310)\n    at t.execCode (/Users/dreamerking/.vscode/extensions/donjayamanne.typescript-notebook-2.0.6/out/extension/server/index.js:2:114312)\n    at k.<anonymous> (/Users/dreamerking/.vscode/extensions/donjayamanne.typescript-notebook-2.0.6/out/extension/server/index.js:2:142156)\n    at k.emit (node:events:514:28)\n    at k.emit (node:domain:488:12)\n    at e.exports.P (/Users/dreamerking/.vscode/extensions/donjayamanne.typescript-notebook-2.0.6/out/extension/server/index.js:2:184430)\n    at e.exports.emit (node:events:514:28)\n    at e.exports.emit (node:domain:488:12)\n    at e.exports.dataMessage (/Users/dreamerking/.vscode/extensions/donjayamanne.typescript-notebook-2.0.6/out/extension/server/index.js:2:165581)\n    at e.exports.getData (/Users/dreamerking/.vscode/extensions/donjayamanne.typescript-notebook-2.0.6/out/extension/server/index.js:2:164763)"
+                            }
+                        }
+                    ]
+                }
+            ]
+        }
+    ]
+}

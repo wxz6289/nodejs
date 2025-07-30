@@ -1,0 +1,300 @@
+{
+    "cells": [
+        {
+            "language": "markdown",
+            "source": [
+                "# Node.js"
+            ],
+            "outputs": []
+        },
+        {
+            "language": "markdown",
+            "source": [
+                "## 用途\n- 命令行脚本工具\n- 运行受信程序的通用程序编程语言\n- 高效高并发Web服务器环境\n\n主要特点:\n- 默认异步的API赋能单线程基于事件的并发能力\n- 操作流数据的Node API\n- 操作二进制数据的Buffer类型"
+            ],
+            "outputs": []
+        },
+        {
+            "language": "markdown",
+            "source": [
+                "## 控制台输出\n- log()\n- warn()\n- error()\n- dir()"
+            ],
+            "outputs": []
+        },
+        {
+            "language": "typescript",
+            "source": [
+                "console.error(\"Error\")\nconsole.warn(\"Warning\")"
+            ],
+            "outputs": [
+                {
+                    "items": [
+                        {
+                            "mime": "application/vnd.code.notebook.stderr",
+                            "value": [
+                                "Error",
+                                "Warning",
+                                ""
+                            ]
+                        }
+                    ]
+                }
+            ]
+        },
+        {
+            "language": "shellscript",
+            "source": [
+                "node console/test-error.js 2> console/file.txt"
+            ],
+            "outputs": [
+                {
+                    "items": [
+                        {
+                            "mime": "application/vnd.code.notebook.stdout",
+                            "value": [
+                                "OK",
+                                ""
+                            ]
+                        }
+                    ]
+                }
+            ]
+        },
+        {
+            "language": "markdown",
+            "source": [
+                "## 命令行参数和环境变量\nprocess.argv\n1. node可执行文件路径\n2. 要执行的文件\n3. 执行文件时提供的参数\n\n提供给node命令的选项不在argv中，这些命令选项需要放在要执行的文件前。要执行文件后的选项及参数会被收集到argv中。\n\nprocess.env 环境变量对象\n\nNode程序在运行时初始化文件、调用完所有回调、处理完所有事件、不再有未决事件之前不会退出。\nprocess.exit() 强制自己退出\nprocess.on(\"SIGINT\", () => {}) 可以忽略Ctrl+C"
+            ],
+            "outputs": []
+        },
+        {
+            "language": "javascript",
+            "source": [
+                "// console.log(process.argv);\nconsole.log(process.argv0);\n// console.log(process.env);"
+            ],
+            "outputs": [
+                {
+                    "items": [
+                        {
+                            "mime": "application/vnd.code.notebook.stdout",
+                            "value": [
+                                "node",
+                                ""
+                            ]
+                        }
+                    ]
+                }
+            ]
+        },
+        {
+            "language": "shellscript",
+            "source": [
+                "# node -p -e 'process.env'\n# node --eval \"process.env\" --print\n# node -pe 'process.env'\n# node -h"
+            ],
+            "outputs": []
+        },
+        {
+            "language": "markdown",
+            "source": [
+                "## 模块\n\nCommonjs模块\n- require()\n- exports/module.exports\n- 不会启用import/export\n\nESM\n- import/import()\n- export\n- 没有定义require、module、exports等额外的标识符\n\nNode允许ES6模块用import关键字加载Commonjs模块,但Commonjs模块不能使用require()加载ES模块。\n\n区分模块类型\n- package.json中type属性 module|commonjs\n- 文件扩展名 .cjs/.mjs\n- cli选项参数\n\nNode的进程或线程之间是通过消息传递实现的，相互之间很难共享内存。\n异步非阻塞\n回调函数错误优先\n\nNode API类型\n- 基于回调\n- 基于Promise\n- 基于事件 处理流数据\n- 同步\n\nNode内置的非阻塞函数使用了系统的回调和事件处理程序。\nNode使用单线程运行了一个事件循环。当Node程序启动时，它会运行指定的代码，这些代码中可能会至少包含一个非阻塞函数，导致一个回调或事件处理程序被注册到操作系统中。当程序执行到末尾时，它会一直阻塞直到有事件发生，此时操作系统会再次启动并运行它。Node把系统事件映射到注册的js回调，然后调用该函数。\n\n网络套接口和js函数保持着某种内部的映射关系，一旦这些套接口有活动发生，相应的js函数就会被调用。"
+            ],
+            "outputs": []
+        },
+        {
+            "language": "javascript",
+            "source": [
+                "import { readFile } from \"fs\";\n\nfunction readJsonFile(path, callback) {\n  readFile(path, 'utf-8', (err, text) => {\n    if (err) {\n      console.error(err);\n      callback(null);\n      return;\n    }\n    let data = null;\n    try {\n      data = JSON.parse(text);\n    } catch (e) {\n      console.error(e)\n    }\n    callback(data);\n  })\n}\n\n/* readJsonFile('./package.json', (data) => {\n  console.log(data);\n}); */"
+            ],
+            "outputs": []
+        },
+        {
+            "language": "markdown",
+            "source": [
+                "## 缓冲区\n文件或网络数据读写\n字节序列\nBuffer是Uint8Array的子类\nBuffer与Uint8Array的区别 可以操作js字符串,缓存区里的字节可以从字符串初始而来，也可以转换为字符串。这个过程需要正确的字符编码和解码。\n支持的编码有:\n- utf-8 默认\n- utf16le/ucs2\n- latin1/binary 字符与字节一一对应\n- ascii \n- hex 每个字节转换为一对ascii的十六进制数\n- base64 每3个字节序列转换为4个ascii字符的序列"
+            ],
+            "outputs": []
+        },
+        {
+            "language": "javascript",
+            "source": [
+                "let b = Buffer.from([0x41, 0x42, 0x43]);\nconsole.log(b.toString(), b.toString('hex'));\n\nlet b2 = Buffer.from(\"IBM311\", 'ascii');\nfor (let i = 0; i < b2.length; i++) {\n  b2[i]--;\n}\nconsole.log(b2.toString('ascii'));\nconsole.log(b2.subarray(0, 3).map(x => x + 1).toString());"
+            ],
+            "outputs": [
+                {
+                    "items": [
+                        {
+                            "mime": "application/vnd.code.notebook.stdout",
+                            "value": [
+                                "ABC 414243",
+                                "HAL200",
+                                "IBM",
+                                ""
+                            ]
+                        }
+                    ]
+                }
+            ]
+        },
+        {
+            "language": "javascript",
+            "source": [
+                "import { read } from \"fs\";\n\nlet zeros = Buffer.alloc(12);\nlet ones = Buffer.alloc(8, 1);\nlet dead = Buffer.alloc(16, \"ABCCCD\", 'hex');\nconsole.log(zeros);\nconsole.log(ones);\nconsole.log(dead);\nconsole.log(dead.readUint32BE(0));\nconsole.log(dead.readUint32LE(0));\n// console.log(read.readBigUint64(1));\n"
+            ],
+            "outputs": [
+                {
+                    "items": [
+                        {
+                            "mime": "application/vnd.code.notebook.stdout",
+                            "value": [
+                                "<Buffer 00 00 00 00 00 00 00 00 00 00 00 00>",
+                                "<Buffer 01 01 01 01 01 01 01 01>",
+                                "<Buffer ab cc cd ab cc cd ab cc cd ab cc cd ab cc cd ab>",
+                                "2882325931",
+                                "2882391211",
+                                ""
+                            ]
+                        }
+                    ]
+                }
+            ]
+        },
+        {
+            "language": "markdown",
+            "source": [
+                "## 事件与EventEmitter\n\n所有Node API默认都是异步的。很多API提供两个参数并且错误在先的回调,当请求操作完成时会被调用。但一些更复杂的API则是基于事件的，这些API是围绕对象而非函数设计的，或者回调需要多次被调用，或者需要多种类型的回调。\n- on()/addListener()\n- off()/removeListener()\n- once() 调用一次之后会被自动清除\n- emit()\n\n调用顺序是注册的顺序。如果有多个处理程序，它们会在同一个线程上被顺序调用(不是并行调用)。事件处理程序会被同步调用，而非异步调用。emit()方法不会把事件处理程序排队到将来的某个时刻再调用。emit()会调用所有注册的事件处理程序，并且会在最后一个事件处理程序返回之后返回。\n事件处理程序返回的任何值都会被忽略。不过，如果某个事件处理程序抛出异常，则该异常会从emit()调用中传播出来，从而阻止在抛出异常的事件处理之后注册的其他处理程序的执行。EventEmiter类对error事件进行了特殊处理，如果该事件没有注册处理程序，那么就会抛出一个异常。通常是异步发生的，无法用catch处理，通常会导致程序退出。\nsetImmediate()注册的回调会在所有待调用的回调和事件被处理之后立即执行。"
+            ],
+            "outputs": []
+        },
+        {
+            "language": "javascript",
+            "source": [
+                "import { EventEmitter } from 'events';\nimport { Server } from 'net';\nconst server = new Server();\nconsole.log(server instanceof EventEmitter);"
+            ],
+            "outputs": [
+                {
+                    "items": [
+                        {
+                            "mime": "application/vnd.code.notebook.stdout",
+                            "value": [
+                                "true",
+                                ""
+                            ]
+                        }
+                    ]
+                }
+            ]
+        },
+        {
+            "language": "javascript",
+            "source": [
+                "import { Socket } from 'dgram';\nimport { Server } from 'net';\n\nconst server = new Server();\nserver.on('connection', socket => {\n  socket.end(\"Hello world\", 'utf-8');\n});\n"
+            ],
+            "outputs": [
+                {
+                    "items": [
+                        {
+                            "mime": "text/plain",
+                            "value": [
+                                "Server {",
+                                "  _events: [Object: null prototype] {",
+                                "    connection: \u001b[36m[Function (anonymous)]\u001b[39m",
+                                "  },",
+                                "  _eventsCount: \u001b[33m1\u001b[39m,",
+                                "  _maxListeners: \u001b[90mundefined\u001b[39m,",
+                                "  _connections: \u001b[33m0\u001b[39m,",
+                                "  _handle: \u001b[1mnull\u001b[22m,",
+                                "  _usingWorkers: \u001b[33mfalse\u001b[39m,",
+                                "  _workers: [],",
+                                "  _unref: \u001b[33mfalse\u001b[39m,",
+                                "  allowHalfOpen: \u001b[33mfalse\u001b[39m,",
+                                "  pauseOnConnect: \u001b[33mfalse\u001b[39m,",
+                                "  noDelay: \u001b[33mfalse\u001b[39m,",
+                                "  keepAlive: \u001b[33mfalse\u001b[39m,",
+                                "  keepAliveInitialDelay: \u001b[33m0\u001b[39m,",
+                                "  highWaterMark: \u001b[33m16384\u001b[39m,",
+                                "  [\u001b[32mSymbol(kCapture)\u001b[39m]: \u001b[33mfalse\u001b[39m,",
+                                "  [\u001b[32mSymbol(async_id_symbol)\u001b[39m]: \u001b[33m-1\u001b[39m",
+                                "}"
+                            ]
+                        }
+                    ]
+                }
+            ]
+        },
+        {
+            "language": "markdown",
+            "source": [
+                "## 流\n基于流的算法，其本质是把数据分割成小块，内存中不会保存全部数据。内存利用率高，处理速度也很快。\n\n- 可读流(readable) 数据源\n- 可写流(writable) 数据接收或目的地\n- 双工流(duplex) 可读流和可写流的组合\n- 转换流(transform) 写入流的数据在同一个流会变成可读的\n\n默认情况下，流读写的是缓冲区。如果调用了一个可读流的setEncoding()方法，它会返回解码后的字符串而非Buffer对象。如果向流中写入字符串，字符串自动以缓冲区的默认的或指定的编码格式被编码。Node的流API也支持“对象模式”,即流会读写比缓冲区和字符串更复杂的对象。Node的核心API都不使用这个模式。\n\n流的实现几乎总会包含一个内部缓冲区，用户保存已经写入但尚未读取的数据。缓冲有助于保证在读取时有数据，而在写入时有空间保存数据。基于流的本质决定了读取器有时候要等待数据写入(缓冲区空了)，而写入器有时候必须等待数据读取(缓冲区满了)。\n流API通常存在阻塞调用，读取数据的调用在数据到达流之前不回返回，而写入数据的调用在流内部缓冲区有足够的空间容纳新数据时才会终止阻塞。\n\n- setEncoding()\n- pipe() 自动处理背压\n- write(buf[, encoding, callback]) callback回调会在数据已经实际写入、不再存在于可写流的内部缓冲区时被调用(发生错误时也可能会调用这个回调) 返回true表示内部缓冲区未满，返回false表示内部缓冲区已满或太满。这只是建议性的，可以忽略它。可写流会随着不断调用write()而按需增大它的内部缓冲区。\n\nwrite()方法返回false提供了一种背压消息，表示写入流的速度超出了它的处理能力。对这种背压的正确反应应该是停止调用write(),直到流发出drain事件表明缓冲区又有空间了再调用write()。\n\n没有做背压处理的可能会被DoS攻击。"
+            ],
+            "outputs": []
+        },
+        {
+            "language": "javascript",
+            "source": [
+                "import { readFile, writeFile } from 'fs/promises';\n\nasync function copyFile(souceFilename, destinationFilename) {\n  const buf = await readFile(souceFilename);\n  await writeFile(destinationFilename, buf);\n}\n\nawait copyFile('count-stream.js', 'test/test.js')"
+            ],
+            "outputs": []
+        },
+        {
+            "language": "javascript",
+            "source": [
+                "import { createReadStream } from 'fs';\n\nfunction pipeFileToSocket(filename, socket) {\n  createReadStream(filename).pipe(socket)\n}\n\nfunction pipe(readable, writable, callback) {\n  function handleError(err) {\n    readable.close();\n    writable.close();\n    callback(err);\n  }\n\n  readable\n    .on('error', handleError)\n    .pipe(writable)\n    .on('error', handleError)\n    .on('finish', callback)\n}"
+            ],
+            "outputs": []
+        },
+        {
+            "language": "javascript",
+            "source": [
+                "import { createReadStream, createWriteStream } from 'fs';\nimport { createGzip } from 'zlib';\n\nfunction gzip(filename, callback) {\n  const source = createReadStream(filename);\n  const destination = createWriteStream(filename + '.gz');\n  const gizper = createGzip()\n  source\n    .on('error', callback)\n    .pipe(gizper)\n    .pipe(destination)\n    .on('error', callback)\n    .on('finish', callback)\n}\n\ngzip('./test.js', (e, result) => {\n  console.log(e, result);\n});"
+            ],
+            "outputs": [
+                {
+                    "items": [
+                        {
+                            "mime": "application/vnd.code.notebook.stdout",
+                            "value": [
+                                "undefined undefined",
+                                ""
+                            ]
+                        }
+                    ]
+                }
+            ]
+        },
+        {
+            "language": "javascript",
+            "source": [
+                "import { Transform } from 'stream';\n\nclass GrepStream extends Transform {\n  constructor(pattern) {\n    super({ decodeStrings: false });\n    this.pattern = pattern;\n    this.incompleteLine = \"\";\n  }\n  _transform(chunk, encoding, callback) {\n    if (typeof chunk != 'string') {\n      return callback(new Error(\"Excepted a string but got a buffer\"));\n    }\n\n    let lines = (this.incompleteLine + chunk).split(/\\n|\\r\\n/);\n    this.incompleteLine = lines.pop();\n    let output = lines.filter(l => this.pattern.test(l)).join(\"\\n\");\n    if (output) {\n      output += \"\\n\";\n    }\n    callback(null, output);\n  }\n  _flush(callback) {\n    if (this.pattern.test(this.incompleteLine)) {\n      callback(null, this.incompleteLine + \"\\n\");\n    }\n  }\n}\n\nconst pattern = new RegExp(process.argv[2]);\nprocess.stdin.setEncoding('utf8').pipe(new GrepStream(pattern)).pipe(process.stdout).on('error', () => { process.exit(); })"
+            ],
+            "outputs": []
+        },
+        {
+            "language": "javascript",
+            "source": [
+                "function write(stream, chunk, callback) {\n  let hasMoreRoom = stream.write(chunk);\n  if (hasMoreRoom) {\n    setImmediate(callback);\n  } else {\n    stream.once('drain', callback);\n  }\n}"
+            ],
+            "outputs": []
+        },
+        {
+            "language": "javascript",
+            "source": [
+                "import { stdin, stdout, exit } from \"process\";\n\nfunction write(stream, chunk) {\n  let hasMoreRoom = stream.write(chunk);\n  if (hasMoreRoom) {\n    return Promise.resolve(null);\n  } else {\n    return new Promise((resolve) => {\n      stream.once('drain', resolve);\n    })\n  }\n}\n\nasync function copy(source, destination) {\n  destination.on(\"error\", () => exit());\n  for await (let chunk of source) {\n    await write(destination, chunk);\n  }\n}\n\ncopy(stdin, stdout);"
+            ],
+            "outputs": []
+        },
+        {
+            "language": "markdown",
+            "source": [
+                "## 通过事件读取流\n\n通过事件读取流有两种模式，不能混用。\n- 流动模式 注册data、end和error事件 主动推送 注册data事件自动切换成流动模式 可能需要处理可写流的背压\n  使用流动模式从一个可读流读取数据、处理数据，然后写入一个可写流，可能需要处理可写流的背压。如果write()方法返回false, 可以调用可读流的pause()方法暂停data事件,当可写流接收到drain事件时，可以调用可读流的resume()方法，再次启动data事件。\n  流动模式的流到达流末端时会触发end事件，表示不会再有data事件发生。\n\n- 暂停模式 默认 不注册data事件，也不调用pipe()方法，可读流会一直处于暂停模式。需要显式调用read()方法从流中拉取数据。这个方法不是阻塞操作,如果流中已经没数据可读，它会返回null。因为没有同步API等待数据，所有暂停模式API也是基于事件的。可读流在暂停模式下会发生readable事件，表示流中有可读数据。此时应该调用read()方法读取数据,并且需要在一个循环中反复调用read(),直到它返回null。只有这样才能完全耗尽流的缓冲区，从而在将来再次触发readable事件。如果在仍然有可读数据的情况下停止调用read(),那么就不会再接收到下一个readable事件，可能会导致程序挂起。暂停模式下也会像流动模式一样发送end和error事件。从一个可读流读取数据，向一个可写流写入数据，可能并非一个好的选择。为了正确处理背压，需要在输入流可读且输出流未满时读取数据。在暂停模式下，读取和写入数据要持续到read()返回null或者write()返回false,然后在readable或drain事件中再次读取或写入。不如流动模式(或管道)更简单。"
+            ],
+            "outputs": []
+        },
+        {
+            "language": "javascript",
+            "source": [
+                "import { createReadStream, createWriteStream } from 'fs'\nfunction copyFile(sourceFilename, destinationFilename, callback) {\n  const input = createReadStream(sourceFilename);\n  const output = createWriteStream(destinationFilename);\n  const handleError = (e) => {\n    callback(e);\n    process.exit();\n  }\n  input.on('data', (chunk) => {\n    let hasMoreRoom = output.write(chunk);\n    if (!hasMoreRoom) {\n      input.pause();\n    }\n  });\n  input.on('end', () => {\n    output.end();\n  });\n  input.on('error', handleError);\n\n  output.on('drain', () => {\n    input.resume();\n  });\n  output.on('error', handleError);\n  output.on('finish', () => {\n    callback(null);\n  });\n}\n\nlet [from, to] = process.argv.slice(2);\nconsole.log(`Copying file ${from} to ${to} ...`);\ncopyFile(from, to, (err) => {\n  if (err) {\n    console.error(err)\n  } else {\n    console.log('done!');\n  }\n});"
+            ],
+            "outputs": []
+        }
+    ]
+}

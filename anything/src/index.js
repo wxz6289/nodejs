@@ -21,7 +21,10 @@ const server = new ApolloServer({
   cors: {
     origin: [
       "http://localhost:5173",
+      "http://192.168.100.74:8081",
+      "http://localhost:8081",
       "http://localhost:3001",
+      "https://f212-168-138-171-166.ngrok-free.app",
       "https://studio.apollographql.com",
     ],
   },
@@ -41,6 +44,9 @@ app.use(
     origin: [
       "http://localhost:5173",
       "http://localhost:3001",
+      "http://192.168.100.74:8081",
+      "http://localhost:8081",
+      "https://f212-168-138-171-166.ngrok-free.app",
       "https://studio.apollographql.com",
     ],
   }),
