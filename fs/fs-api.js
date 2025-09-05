@@ -1,27 +1,24 @@
 import { unlink, open, access, appendFile } from "node:fs/promises";
 
-/* try {
-	await unlink('./test/word.txt');
-	console.log("删除文件成功！");
-} catch (err) {
-	console.error(err.message);
-} */
-
-// 删除文件 unlink
-// fsPromises.open(path, flags[, mode])
-// let fileHandle;
-
 try {
-  // fileHandle = await open('./test/word.txt', 'w');
-  // console.log(fileHandle, 'file')
-  // await fileHandle.writeFile('ff xxxx', { encoding: 'utf8' });
-  // await fileHandle.appendFile('test add file data 777');
-  // await fileHandle.chmod(764);
-  // await fileHandle.chown('dreamer', 'king')
-  // const content = await fileHandle.readFile({ encoding: 'utf8' });
-  await access("./test/word.txt", 1);
-} catch (e) {
-  console.error(e);
-} finally {
-  // await fileHandle?.close();
+  // 打开文件
+  const fd = await open("./text.txt", "a+");
+  console.log("File opened successfully");
+  await fd.write("Hello, World!", null, "utf-8");
+  const buf = Buffer.alloc(1024);
+  const { bytesRead } = await fd.read(buf, 0, buf.length, 0);
+  console.log("File content:", buf.toString("utf-8", 0, bytesRead));
+  await unlink("./text.txt");
+  console.log("File deleted successfully");
+  await fd.close();
+} catch (err) {
+  if (err.code === "ENOENT") {
+    console.error("File does not exist");
+  } else if (err.code === "EEXIST") {
+    console.log("File already exists");
+  } else if (err.code === "EACCES") {
+    console.error("Permission denied");
+  } else {
+    console.error("An error occurred:", err);
+  }
 }

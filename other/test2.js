@@ -1,4 +1,4 @@
-import { iam } from '@volcengine/openapi';
+import { iam } from "@volcengine/openapi";
 
 async function main(AccessKeyId, SecretKey) {
   // Use the default service instance. You can also create a new instance.
@@ -14,8 +14,12 @@ async function main(AccessKeyId, SecretKey) {
     Limit: 10,
     Offset: 0,
   });
+  return usersResponse;
 }
 
-main('***REMOVED_VOLC_AK***', '***REMOVED_VOLC_SK***').then((res) => {
+main(
+  "***REMOVED_VOLC_AK***",
+  "***REMOVED_VOLC_SK***",
+).then((res) => {
   console.log(res);
-})
+});

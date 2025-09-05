@@ -46,6 +46,7 @@
     "signals": "^1.0.0",
     "superagent": "^8.1.2",
     "uuid": "^9.0.0",
+    "ws": "^8.18.3",
     "yargs": "^17.3.1",
     "zeromq": "^5.2.8"
   },
@@ -67,12 +68,14 @@
     "prettier": "3.2.5",
     "ts-jest": "^29.0.3",
     "ts-node": "^10.9.1",
+    "tsx": "^4.20.3",
     "typescript": "^4.8.4"
   },
   "scripts": {
     "dev": "nodemon http/learn-http.js",
     "test": "mocha",
     "lint": "p eslint",
+    "hello": "echo 'Hello, Node.js!' $NODE_RUN_SCRIPT -- $NODE_RUN_PACKAGE_JSON_PATH",
     "format": "pnpm exec prettier . --write",
     "tj": "NODE_OPTIONS=--experimental-vm-modules jest",
     "prepare": "husky"
