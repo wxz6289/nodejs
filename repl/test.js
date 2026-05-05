@@ -12,9 +12,9 @@ server.defineCommand("sayHello", {
 });
 server.defineCommand("reset", {
   help: "Reset the REPL",
-  action() {
+  action(name) {
     this.clearBufferedCommand();
-    process.stdout.write("REPL has been reset\n");
+    process.stdout.write(`REPL has been reset!\n`, name);
     this.displayPrompt();
   },
 });
@@ -22,8 +22,4 @@ server.defineCommand("reset", {
 server.on("exit", () => {
   process.stdout.write("Exiting REPL...\n");
   process.exit();
-});
-
-server.on("reset", () => {
-  process.stdout.write("REPL has been reset\n");
 });
