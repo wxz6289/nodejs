@@ -1,0 +1,23 @@
+{
+  "name": "hono-wasm",
+  "version": "1.0.0",
+  "description": "",
+  "license": "ISC",
+  "author": "",
+  "type": "module",
+  "main": "index.js",
+  "scripts": {
+    "dev": "vite dev",
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "dependencies": {
+    "hono": "^4.12.8"
+  },
+  "devDependencies": {
+    "@bytecodealliance/componentize-js": "^0.19.3",
+    "@bytecodealliance/jco": "^1.17.3",
+    "@bytecodealliance/jco-std": "^0.1.3",
+    "rolldown": "^1.0.0-rc.10",
+    "vite": "^8.0.1"
+  }
+}
