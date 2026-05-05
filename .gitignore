@@ -8,3 +8,6 @@ pouchdb/users
 */.env
 *.env
 .DS_Store
+*.key
+*.csr
+*.srl
