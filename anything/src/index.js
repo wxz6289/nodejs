@@ -16,47 +16,70 @@ const port = process.env.PORT || 3000;
 const app = express();
 const schema = makeExecutableSchema({ typeDefs, resolvers });
 
+const isProd = process.env.NODE_ENV === "production";
+
 const server = new ApolloServer({
   schema,
-  cors: {
-    origin: [
-      "http://localhost:5173",
-      "http://192.168.100.74:8081",
-      "http://localhost:8081",
-      "http://localhost:3001",
-      "https://f212-168-138-171-166.ngrok-free.app",
-      "https://studio.apollographql.com",
-    ],
-  },
+  introspection: !isProd,
   validationRules: [depthLimit(10), createComplexityLimitRule(1000)],
+  formatError: (formattedError, error) => {
+    const code = formattedError.extensions?.code;
+    if (code === "GRAPHQL_PARSE_FAILED") {
+      return {
+        message:
+          "GraphQL syntax error: your query is incomplete or malformed. Please check that braces/brackets are balanced and the document is not truncated.",
+        locations: formattedError.locations,
+        extensions: { code },
+      };
+    }
+    if (isProd) {
+      const { stacktrace, ...rest } = formattedError.extensions || {};
+      return { ...formattedError, extensions: rest };
+    }
+    return formattedError;
+  },
 });
 
 await server.start();
 
-/* app.use('/', (req, res) => {
-  res.end('Hello');
-}) */
-
 app.use(
   "/graphql",
-  helmet(),
+  helmet({
+    contentSecurityPolicy: isProd
+      ? {
+          directives: {
+            "img-src": [
+              "'self'",
+              "data:",
+              "https://apollo-server-landing-page.cdn.apollographql.com",
+            ],
+            "script-src": [
+              "'self'",
+              "'unsafe-inline'",
+              "https://embeddable-sandbox.cdn.apollographql.com",
+            ],
+            "manifest-src": [
+              "'self'",
+              "https://apollo-server-landing-page.cdn.apollographql.com",
+            ],
+            "frame-src": ["'self'", "https://sandbox.embed.apollographql.com"],
+          },
+        }
+      : false,
+  }),
   cors({
     origin: [
       "http://localhost:5173",
-      "http://localhost:3001",
-      "http://192.168.100.74:8081",
+      "http://localhost:3000",
       "http://localhost:8081",
-      "https://f212-168-138-171-166.ngrok-free.app",
       "https://studio.apollographql.com",
     ],
   }),
   express.json(),
   expressMiddleware(server, {
-    context: async ({ req }, res) => {
-      console.log("req,... ");
-      const token = req.headers.authorization;
+    context: async ({ req }) => {
+      const token = req.headers.authorization || "";
       const user = await getUser(token);
-      console.log("user:", user);
       return { models, user };
     },
   }),

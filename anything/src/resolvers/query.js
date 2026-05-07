@@ -1,12 +1,10 @@
+import { requireAuth } from "../util.js";
+
 export const Query = {
   async noteFeed(parent, { cursor }, { models }) {
-    console.log("noteFeed:", cursor);
     const limit = 10;
     let hasNext = false;
-    let cursorQuery = {};
-    if (cursor) {
-      cursorQuery = { _id: { $lt: cursor } };
-    }
+    const cursorQuery = cursor ? { _id: { $lt: cursor } } : {};
     let notes = await models.Note.find(cursorQuery)
       .sort({ _id: -1 })
       .limit(limit + 1);
@@ -14,32 +12,32 @@ export const Query = {
       hasNext = true;
       notes = notes.slice(0, -1);
     }
-    const newCusor = notes[notes.length - 1]._id;
-    return {
-      notes,
-      cursor: newCusor,
-      hasNext,
-    };
+    const newCursor = notes.length ? notes[notes.length - 1]._id : "";
+    return { notes, cursor: String(newCursor), hasNext };
   },
-  async notes(parent, arg, { models }) {
+
+  async notes(parent, args, { models }) {
     return await models.Note.find().sort({ _id: -1 }).limit(100);
   },
-  async note(parent, arg, { models }) {
+
+  async note(parent, { id }, { models }) {
     try {
-      const n = await models.Note.findById(arg.id);
-      return n;
+      return await models.Note.findById(id);
     } catch (e) {
-      return [];
+      return null;
     }
   },
+
   async user(parent, { username }, { models }) {
     return await models.User.findOne({ username });
   },
+
   async users(parent, args, { models }) {
     return await models.User.find({});
   },
+
   async me(parent, args, { models, user }) {
-    console.log("me: user", user);
-    return await models.User.findOne({ _id: user.id });
+    requireAuth(user);
+    return await models.User.findById(user.id);
   },
 };

@@ -1,0 +1,20 @@
+version: "3"
+services:
+  mongodb:
+    image: mongodb/mongodb-community-server:8.3-ubuntu2204-slim
+    container_name: mongodb
+    restart: unless-stopped
+    environment:
+      - MONGODB_INITDB_ROOT_USERNAME=king
+      - MONGODB_INITDB_ROOT_PASSWORD=king123
+    ports:
+      - "27017:27017"
+    volumes:
+      # - ./init.js:/docker-entrypoint-initdb.d/init.js
+      - ./data:/data/db
+
+    # healthcheck:
+    #   test: ["CMD", "mongosh", "--eval", "db.adminCommand('ping')"]
+    #   interval: 10s
+    #   timeout: 5s
+    #   retries: 5

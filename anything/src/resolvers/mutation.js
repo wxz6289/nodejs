@@ -1,120 +1,176 @@
+import { Types } from "mongoose";
 import {
   passwordEncrypt,
   generateJWT,
   checkPassword,
   gravatar,
+  requireAuth,
+  forbidden,
+  badRequest,
 } from "../util.js";
-import { Types } from "mongoose";
+
 const { ObjectId } = Types;
 
+const buildAuthPayload = async (userDoc) => ({
+  token: await generateJWT(userDoc),
+  user: userDoc,
+});
+
 export const Mutation = {
-  async createNote(parent, args, { models, user }) {
-    if (!user) throw new Error("You must be signed it to create a note");
-    console.log("createNote:", args, user);
-    return await models.Note.create({
-      ...args,
-      author: new ObjectId(user.id),
-    });
-  },
-  async updateNote(parent, { id, content, author }, { models, user }) {
-    if (!user) throw new Error("You must be signed it to update a note");
-    const note = await models.Note.findOne({ _id: id });
-    if (note && String(note.author) !== user.id) {
-      throw new Error("You don't have permission to update the note");
-    }
-    return await models.Note.findOneAndUpdate(
-      { _id: id },
-      {
-        $set: {
-          content,
-          author,
-        },
-      },
-      {
-        new: true,
-      },
-    );
-  },
-  async deleteNote(parent, { id }, { models, user }) {
-    if (!user) throw new Error("You must be signed it to delete a note");
-    const note = await models.Note.findOne({ _id: id });
-    if (note && String(note.author) !== user.id) {
-      throw new Error("You don't have permission to delete the note");
-    }
-    try {
-      await models.Note.findOneAndDelete({ _id: id });
-      return true;
-    } catch (e) {
-      console.error("opps!", e);
-      return false;
-    }
-  },
   async signUp(parent, { username, email, password }, { models }) {
-    email = email.trim();
-    console.log(username, email, password);
+    username = username?.trim();
+    email = email?.trim().toLowerCase();
+    if (!username || !email || !password) {
+      badRequest("username, email and password are required");
+    }
+    if (password.length < 6) {
+      badRequest("password must be at least 6 characters");
+    }
+    const exists = await models.User.findOne({
+      $or: [{ email }, { username }],
+    });
+    if (exists) badRequest("username or email already exists");
+
     const hashed = await passwordEncrypt(password);
-    console.log(hashed);
-    const avatar = gravatar(email);
     try {
       const user = await models.User.create({
         username,
         email,
-        avatar,
         password: hashed,
+        avatar: gravatar(email),
       });
-      return await generateJWT(user);
+      return await buildAuthPayload(user);
     } catch (e) {
-      console.error("e:", e);
+      console.error("signUp error:", e);
       throw new Error("Error creating account");
     }
   },
+
   async signIn(parent, { username, email, password }, { models }) {
-    if (email) email = email.trim();
+    if (!username && !email) badRequest("username or email is required");
+    const query = {};
+    if (email) query.email = email.trim().toLowerCase();
+    if (username) query.username = username.trim();
     const user = await models.User.findOne({
-      $or: [{ email }, { username }],
+      $or: [
+        ...(query.email ? [{ email: query.email }] : []),
+        ...(query.username ? [{ username: query.username }] : []),
+      ],
     });
-    if (!user) throw new Error("Error signing in");
+    if (!user) badRequest("invalid credentials");
     const valid = await checkPassword(password, user.password);
-    if (!valid) new Error("Error signing invalid");
-    console.log("sign in user:", user);
-    return await generateJWT(user);
+    if (!valid) badRequest("invalid credentials");
+    return await buildAuthPayload(user);
   },
-  async toggleFavorite(parent, { id }, { models, user }) {
-    if (!user) throw new Error("User is'nt login");
-    let noteCheck = await models.Note.findById(id);
-    console.log("note check:", noteCheck);
-    const hasUser = noteCheck.favoritedBy.includes(user.id);
-    console.log("has User:", hasUser);
-    if (hasUser) {
-      return await models.Note.findOneAndUpdate(
-        { _id: new ObjectId(id) },
-        {
-          $pull: {
-            favoritedBy: new ObjectId(user.id),
-          },
-          $inc: {
-            favoritedCount: -1,
-          },
-        },
-        {
-          new: true,
-        },
-      );
-    } else {
-      return await models.Note.findOneAndUpdate(
-        { _id: new ObjectId(id) },
-        {
-          $push: {
-            favoritedBy: new ObjectId(user.id),
-          },
-          $inc: {
-            favoritedCount: 1,
-          },
-        },
-        {
-          new: true,
-        },
-      );
+
+  async signOut(parent, args, { user }) {
+    // 无状态 JWT：服务端无需做任何操作，由客户端清除 token 即可
+    // 如需服务端强制失效，可引入黑名单/Redis 存储 jti
+    return true;
+  },
+
+  async changePassword(parent, { oldPassword, newPassword }, { models, user }) {
+    requireAuth(user);
+    if (newPassword.length < 6) {
+      badRequest("new password must be at least 6 characters");
     }
+    const dbUser = await models.User.findById(user.id);
+    if (!dbUser) forbidden("user not found");
+    const valid = await checkPassword(oldPassword, dbUser.password);
+    if (!valid) badRequest("old password is incorrect");
+    dbUser.password = await passwordEncrypt(newPassword);
+    await dbUser.save();
+    return true;
+  },
+
+  async updateProfile(parent, { input }, { models, user }) {
+    requireAuth(user);
+    const update = {};
+    if (typeof input.username === "string") {
+      const username = input.username.trim();
+      if (!username) badRequest("username cannot be empty");
+      const exists = await models.User.findOne({
+        username,
+        _id: { $ne: user.id },
+      });
+      if (exists) badRequest("username already taken");
+      update.username = username;
+    }
+    if (typeof input.email === "string") {
+      const email = input.email.trim().toLowerCase();
+      if (!email) badRequest("email cannot be empty");
+      const exists = await models.User.findOne({
+        email,
+        _id: { $ne: user.id },
+      });
+      if (exists) badRequest("email already taken");
+      update.email = email;
+      update.avatar = gravatar(email);
+    }
+    if (typeof input.avatar === "string") update.avatar = input.avatar;
+    if (typeof input.bio === "string") update.bio = input.bio;
+
+    const updated = await models.User.findByIdAndUpdate(
+      user.id,
+      { $set: update },
+      { new: true, runValidators: true },
+    );
+    if (!updated) forbidden("user not found");
+    return updated;
+  },
+
+  async createNote(parent, { content }, { models, user }) {
+    requireAuth(user);
+    if (!content || !content.trim()) badRequest("content is required");
+    return await models.Note.create({
+      content,
+      author: new ObjectId(user.id),
+    });
+  },
+
+  async updateNote(parent, { id, content }, { models, user }) {
+    requireAuth(user);
+    if (!content || !content.trim()) badRequest("content is required");
+    const note = await models.Note.findById(id);
+    if (!note) badRequest("note not found");
+    if (String(note.author) !== user.id) {
+      forbidden("you don't have permission to update this note");
+    }
+    return await models.Note.findByIdAndUpdate(
+      id,
+      { $set: { content } },
+      { new: true },
+    );
+  },
+
+  async deleteNote(parent, { id }, { models, user }) {
+    requireAuth(user);
+    const note = await models.Note.findById(id);
+    if (!note) return false;
+    if (String(note.author) !== user.id) {
+      forbidden("you don't have permission to delete this note");
+    }
+    try {
+      await models.Note.findByIdAndDelete(id);
+      return true;
+    } catch (e) {
+      console.error("deleteNote error:", e);
+      return false;
+    }
+  },
+
+  async toggleFavorite(parent, { id }, { models, user }) {
+    requireAuth(user);
+    const note = await models.Note.findById(id);
+    if (!note) badRequest("note not found");
+    const userObjectId = new ObjectId(user.id);
+    const hasUser = note.favoritedBy.some((u) => String(u) === user.id);
+    const update = hasUser
+      ? { $pull: { favoritedBy: userObjectId }, $inc: { favoritedCount: -1 } }
+      : {
+          $addToSet: { favoritedBy: userObjectId },
+          $inc: { favoritedCount: 1 },
+        };
+    return await models.Note.findByIdAndUpdate(id, update, { new: true });
   },
 };
