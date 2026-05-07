@@ -1,5 +1,12 @@
 # Node.js 系统化复习计划
 
+内置模块
+
+- fs → path → process → url → http → events → timers
+- stream → buffer → util → crypto
+- child_process → net → worker_threads
+- child_process → net → worker_threads
+
 - 生产实践中的关键知识点
 - 面试中常考内容
 - 新技术栈
