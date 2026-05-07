@@ -1,4 +1,4 @@
-import { open } from "fs/promises";
+import { open } from "node:fs/promises";
 
 let filehandle;
 

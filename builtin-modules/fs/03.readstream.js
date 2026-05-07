@@ -1,19 +1,19 @@
 import { open } from "node:fs/promises";
 import { createWriteStream } from "node:fs";
 import { pipeline } from "node:stream/promises";
-import { join } from "path";
+import { join } from "node:path";
 
-const fileUrl = "http://www.gutenberg.org/files/2701/2701-0.txt";
-const outputFile = join(process.cwd(), "./modby.md");
+const fileUrl = "https://doc.closeai-asia.com/tutorial/introduction.html";
+const outputFile = join(process.cwd(), "./test/closeai.html");
 
-async function downloadFile() {
+async function downloadFile(fileName) {
   const response = await fetch(fileUrl);
   if (!response.ok || !response.body) {
     throw new Error(`Failed to fetch ${fileUrl}: ${response.statusText}`);
   }
   const fileStream = response.body;
-  await pipeline(fileStream, createWriteStream(outputFile));
-  console.log(`File downloaded and saved to ${outputFile}`);
+  await pipeline(fileStream, createWriteStream(fileName));
+  console.log(`File downloaded and saved to ${fileName}`);
 }
 
 async function readFile(filePath) {
@@ -32,7 +32,7 @@ async function readFile(filePath) {
 }
 
 try {
-  await downloadFile();
+  await downloadFile(outputFile);
   await readFile(outputFile);
 } catch (err) {
   console.error("Error:", err);
