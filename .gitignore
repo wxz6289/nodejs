@@ -11,3 +11,6 @@ pouchdb/users
 *.key
 *.csr
 *.srl
+
+# MongoDB data dir (anything/docker-compose.yml mounted volume)
+anything/data/
