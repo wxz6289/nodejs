@@ -15,3 +15,6 @@ pouchdb/users
 
 # MongoDB data dir (anything/docker-compose.yml mounted volume)
 anything/data/
+
+# Files downloaded by builtin-modules/fs examples
+builtin-modules/fs/test/*.gz

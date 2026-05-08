@@ -1,9 +1,12 @@
-import { readFile } from "node:fs/promises";
+import { writeFile } from "node:fs/promises";
 
 try {
-  // 读取文件内容
-  const data = await readFile("./text.txt", "utf-8");
-  console.log("File content:", data);
+  await writeFile("./test/text.txt", "Hello React-native!", {
+    encoding: "utf-8",
+    flag: "a+",
+    mode: 0o644,
+  });
+  console.log("File written successfully");
 } catch (err) {
   if (err.code === "ENOENT") {
     console.error("File does not exist");

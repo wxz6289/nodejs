@@ -1,26 +1,28 @@
 import { open } from "node:fs/promises";
 import { createWriteStream } from "node:fs";
 import { pipeline } from "node:stream/promises";
+import { createGzip, createGunzip } from "node:zlib";
 import { join } from "node:path";
 
 const fileUrl = "https://doc.closeai-asia.com/tutorial/introduction.html";
-const outputFile = join(process.cwd(), "./test/closeai.html");
+const outputFile = join(import.meta.dirname, "./test/closeai.html.gz");
 
-async function downloadFile(fileName) {
-  const response = await fetch(fileUrl);
+async function downloadFile(flileUrl, saveFileName) {
+  const response = await fetch(flileUrl);
   if (!response.ok || !response.body) {
-    throw new Error(`Failed to fetch ${fileUrl}: ${response.statusText}`);
+    throw new Error(`Failed to fetch ${flileUrl}: ${response.statusText}`);
   }
   const fileStream = response.body;
-  await pipeline(fileStream, createWriteStream(fileName));
-  console.log(`File downloaded and saved to ${fileName}`);
+  await pipeline(fileStream, createGzip(), createWriteStream(saveFileName));
+  console.log(`File downloaded and saved to ${saveFileName}`);
 }
 
 async function readFile(filePath) {
   const fd = await open(filePath, "r");
-  const readStream = fd.createReadStream({ encoding: "utf8" });
+  const readStream = fd.createReadStream();
+  const gunzipStream = readStream.pipe(createGunzip()).setEncoding("utf8");
   try {
-    for await (const chunk of readStream) {
+    for await (const chunk of gunzipStream) {
       console.log("-- Chunk start --");
       console.log(chunk);
       console.log("-- Chunk end --");
@@ -32,7 +34,7 @@ async function readFile(filePath) {
 }
 
 try {
-  await downloadFile(outputFile);
+  await downloadFile(fileUrl, outputFile);
   await readFile(outputFile);
 } catch (err) {
   console.error("Error:", err);

@@ -2,7 +2,7 @@ import { unlink, open, access, appendFile } from "node:fs/promises";
 
 try {
   // 打开文件
-  const fd = await open("./text.txt", "a+");
+  const fd = await open("./test/text.txt", "a+");
   console.log("File opened successfully");
   await fd.write("Hello, World!", null, "utf-8");
   const buf = Buffer.alloc(1024);
